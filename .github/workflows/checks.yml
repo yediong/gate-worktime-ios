@@ -1,0 +1,21 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Core and storage tests
+        run: |
+          ./run-tests.sh
+          ./run-store-tests.sh
+      - name: Installer mock regression
+        run: ./Tests/InstallScriptTests.sh
+      - name: Unsigned simulator build
+        run: >-
+          xcodebuild -project GateWorktimeIOS.xcodeproj -scheme GateWorktimeIOS
+          -configuration Debug -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ci
+          CODE_SIGNING_ALLOWED=NO build
